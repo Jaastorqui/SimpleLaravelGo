@@ -2,6 +2,7 @@ package sessions
 
 import (
 	"go.laravel.com/auth"
+	"go.laravel.com/config"
 	"go.laravel.com/inertia"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -20,8 +21,11 @@ func (f *login) Rules() validation.Rules {
 	)
 }
 
-func Create(*web.Request) *web.Response {
-	return inertia.Render("Login", nil)
+func Create(r *web.Request) *web.Response {
+	env := config.From(r).App.Env
+	return inertia.Render("Login", inertia.Props{
+		"prefillTestLogin": env == config.Local || env == config.Testing,
+	})
 }
 
 func Store(r *web.Request) *web.Response {

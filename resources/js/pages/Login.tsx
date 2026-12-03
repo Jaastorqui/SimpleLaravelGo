@@ -3,7 +3,11 @@ import { Form, Head } from '@inertiajs/react';
 const inputClass =
     'mt-2 w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-stone-950 outline-offset-2 focus-visible:outline-stone-700';
 
-export default function Login() {
+interface Props {
+    prefillTestLogin: boolean;
+}
+
+export default function Login({ prefillTestLogin }: Props) {
     return (
         <main className="grid min-h-dvh place-items-center bg-stone-100 px-6 py-12 text-stone-950">
             <Head title="Sign in" />
@@ -20,7 +24,7 @@ export default function Login() {
                                     id="username"
                                     name="username"
                                     autoComplete="username"
-                                    placeholder="admin"
+                                    defaultValue={prefillTestLogin ? 'admin' : ''}
                                     required
                                     className={inputClass}
                                     aria-invalid={Boolean(errors.username)}
@@ -41,7 +45,7 @@ export default function Login() {
                                     type="password"
                                     name="password"
                                     autoComplete="current-password"
-                                    placeholder="password"
+                                    defaultValue={prefillTestLogin ? 'password' : ''}
                                     required
                                     className={inputClass}
                                     aria-invalid={Boolean(errors.password)}

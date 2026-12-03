@@ -4,6 +4,7 @@ import (
 	"net/url"
 	"testing"
 
+	"go.laravel.com/laraveltest"
 	"go.laravel.com/queuetest"
 
 	"app/tests"
@@ -13,7 +14,7 @@ func TestSeededAdminCanSignInAndOut(t *testing.T) {
 	client := tests.New(t)
 	queuetest.New(client)
 
-	client.Get("/login").AssertOK().AssertInertia("Login")
+	client.Get("/login").AssertOK().AssertInertia("Login").AssertProp("prefillTestLogin", true)
 	client.Post("/logout", nil).AssertRedirect("/login")
 
 	client.Post("/login", url.Values{"username": {"admin"}, "password": {"password"}}).
@@ -23,6 +24,15 @@ func TestSeededAdminCanSignInAndOut(t *testing.T) {
 
 	client.Post("/logout", nil).AssertRedirect("/login").AssertInertia("Login")
 	client.Get("/").AssertInertia("Login")
+}
+
+func TestProductionLoginHasNoPrefilledCredentials(t *testing.T) {
+	client := tests.New(t, laraveltest.Env(map[string]string{
+		"APP_ENV": "production",
+		"APP_URL": "http://example.com",
+	}))
+
+	client.Get("/login").AssertOK().AssertInertia("Login").AssertProp("prefillTestLogin", false)
 }
 
 func TestLoginRejectsInvalidCredentials(t *testing.T) {
