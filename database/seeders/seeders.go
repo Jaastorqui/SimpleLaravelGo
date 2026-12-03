@@ -2,11 +2,16 @@ package seeders
 
 import (
 	"context"
+	"errors"
+	"strings"
 
 	laravel "go.laravel.com"
+	"go.laravel.com/db"
+	"go.laravel.com/hash"
+	"go.laravel.com/model"
 
-	"app/database/factories"
 	"app/models"
+	"app/services"
 )
 
 var All = []laravel.Seeder{
@@ -14,12 +19,26 @@ var All = []laravel.Seeder{
 }
 
 func database(ctx context.Context) error {
-	// _, err := factories.User.CreateMany(ctx, 10)
+	password := services.From(ctx).AdminPassword
+	if strings.TrimSpace(password) == "" {
+		return errors.New("set CLOCKAPP_ADMIN_PASSWORD before seeding the admin login")
+	}
 
-	_, err := factories.User.Create(ctx, func(user *models.User) {
-		user.Name = "Test User"
-		user.Email = "test@example.com"
+	hashed, err := hash.Make(ctx, password)
+	if err != nil {
+		return err
+	}
+	admin, created, err := model.FirstOrCreate[models.User](ctx, db.Values{"username": "admin"}, db.Values{
+		"name":     "Admin",
+		"email":    "admin@example.test",
+		"password": hashed,
 	})
+	if err != nil {
+		return err
+	}
+	if created || hash.Check(password, admin.Password) {
+		return nil
+	}
 
-	return err
+	return model.Update(ctx, &admin, db.Values{"password": hashed, "remember_token": nil})
 }
