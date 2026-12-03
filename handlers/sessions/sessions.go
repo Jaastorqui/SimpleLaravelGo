@@ -1,0 +1,44 @@
+package sessions
+
+import (
+	"go.laravel.com/auth"
+	"go.laravel.com/inertia"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+)
+
+type login struct {
+	Username string `json:"username"`
+	Password string `json:"password"`
+}
+
+func (f *login) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Username, rule.Required),
+		rule.Field(&f.Password, rule.Required),
+	)
+}
+
+func Create(*web.Request) *web.Response {
+	return inertia.Render("Login", nil)
+}
+
+func Store(r *web.Request) *web.Response {
+	form, err := r.Validate[login]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := auth.Attempt(r, form.Username, form.Password, false); err != nil {
+		return web.Fail(err)
+	}
+	return auth.RedirectIntended("/hours")
+}
+
+func Destroy(r *web.Request) *web.Response {
+	if err := auth.Logout(r); err != nil {
+		return web.Fail(err)
+	}
+	return web.RedirectRoute("login")
+}
