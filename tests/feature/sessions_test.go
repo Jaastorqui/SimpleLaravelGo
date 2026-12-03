@@ -26,13 +26,14 @@ func TestSeededAdminCanSignInAndOut(t *testing.T) {
 	client.Get("/").AssertInertia("Login")
 }
 
-func TestProductionLoginHasNoPrefilledCredentials(t *testing.T) {
+func TestProductionLoginPrefillsOnlyOnTheDemoURL(t *testing.T) {
 	client := tests.New(t, laraveltest.Env(map[string]string{
 		"APP_ENV": "production",
 		"APP_URL": "http://example.com",
 	}))
 
 	client.Get("/login").AssertOK().AssertInertia("Login").AssertProp("prefillTestLogin", false)
+	client.Get("/login?demo=1").AssertOK().AssertInertia("Login").AssertProp("prefillTestLogin", true)
 }
 
 func TestLoginRejectsInvalidCredentials(t *testing.T) {

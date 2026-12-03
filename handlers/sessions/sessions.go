@@ -22,9 +22,16 @@ func (f *login) Rules() validation.Rules {
 }
 
 func Create(r *web.Request) *web.Response {
+	query, err := r.Query[struct {
+		Demo string `json:"demo"`
+	}]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	env := config.From(r).App.Env
 	return inertia.Render("Login", inertia.Props{
-		"prefillTestLogin": env == config.Local || env == config.Testing,
+		"prefillTestLogin": env == config.Local || env == config.Testing || query.Demo == "1",
 	})
 }
 
